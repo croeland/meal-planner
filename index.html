@@ -1,0 +1,1373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Weekly Meal Planner</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cream: #F9F4EC;
+    --warm-white: #FDFAF6;
+    --ink: #1C1A17;
+    --bark: #5C4A32;
+    --moss: #4A5E3A;
+    --clay: #C4704A;
+    --gold: #D4A843;
+    --mist: #E8E0D4;
+    --takeout: #E8544A;
+    --takeout-bg: #FFF0EF;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--cream);
+    color: var(--ink);
+    min-height: 100vh;
+  }
+
+  /* HEADER */
+  header {
+    background: var(--ink);
+    padding: 20px 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 20px rgba(0,0,0,0.3);
+  }
+
+  .logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.5rem;
+    color: var(--gold);
+    letter-spacing: 0.02em;
+  }
+
+  .logo span { color: var(--cream); font-weight: 400; }
+
+  .header-actions { display: flex; gap: 12px; }
+
+  .btn {
+    padding: 9px 20px;
+    border: none;
+    border-radius: 6px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    letter-spacing: 0.03em;
+  }
+
+  .btn-gold { background: var(--gold); color: var(--ink); }
+  .btn-gold:hover { background: #c4963a; transform: translateY(-1px); }
+  .btn-outline { background: transparent; color: var(--cream); border: 1.5px solid rgba(255,255,255,0.3); }
+  .btn-outline:hover { border-color: var(--gold); color: var(--gold); }
+  .btn-clay { background: var(--clay); color: white; }
+  .btn-clay:hover { background: #b5613e; }
+  .btn-moss { background: var(--moss); color: white; }
+  .btn-moss:hover { background: #3d4f2f; }
+  .btn-sm { padding: 6px 14px; font-size: 0.78rem; }
+  .btn-takeout { background: var(--takeout); color: white; }
+  .btn-takeout:hover { background: #d44840; }
+
+  /* TABS */
+  .tabs {
+    display: flex;
+    background: var(--ink);
+    border-top: 1px solid rgba(255,255,255,0.1);
+  }
+
+  .tab {
+    flex: 1;
+    padding: 12px;
+    text-align: center;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: rgba(255,255,255,0.4);
+    cursor: pointer;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    transition: all 0.2s;
+    border-bottom: 3px solid transparent;
+  }
+
+  .tab.active {
+    color: var(--gold);
+    border-bottom-color: var(--gold);
+  }
+
+  /* MAIN */
+  main { max-width: 1100px; margin: 0 auto; padding: 28px 20px; }
+
+  /* WEEK HEADER */
+  .week-nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 24px;
+  }
+
+  .week-label {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.4rem;
+    color: var(--bark);
+  }
+
+  .week-nav-btns { display: flex; gap: 8px; }
+
+  .nav-btn {
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    border: 1.5px solid var(--mist);
+    background: white;
+    cursor: pointer;
+    font-size: 1rem;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.2s;
+    color: var(--bark);
+  }
+
+  .nav-btn:hover { border-color: var(--bark); background: var(--bark); color: white; }
+
+  /* DAYS GRID */
+  .days-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 10px;
+    margin-bottom: 28px;
+  }
+
+  .day-card {
+    background: white;
+    border-radius: 12px;
+    border: 1.5px solid var(--mist);
+    overflow: hidden;
+    transition: box-shadow 0.2s;
+    min-height: 220px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .day-card:hover { box-shadow: 0 4px 20px rgba(0,0,0,0.08); }
+
+  .day-card.takeout-day { border-color: var(--takeout); background: var(--takeout-bg); }
+
+  .day-header {
+    padding: 10px 12px 8px;
+    border-bottom: 1px solid var(--mist);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .day-name {
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--bark);
+  }
+
+  .day-date {
+    font-size: 0.7rem;
+    color: #999;
+  }
+
+  .day-card.takeout-day .day-name { color: var(--takeout); }
+
+  .day-body { padding: 10px 12px; flex: 1; display: flex; flex-direction: column; gap: 6px; }
+
+  .meal-slot { display: flex; flex-direction: column; gap: 2px; }
+
+  .meal-label {
+    font-size: 0.62rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: #aaa;
+    font-weight: 600;
+  }
+
+  .meal-name {
+    font-size: 0.8rem;
+    font-weight: 500;
+    color: var(--ink);
+    min-height: 20px;
+    cursor: pointer;
+    padding: 3px 6px;
+    border-radius: 4px;
+    border: 1px solid transparent;
+    transition: all 0.15s;
+    background: transparent;
+  }
+
+  .meal-name:hover { border-color: var(--mist); background: var(--cream); }
+  .meal-name.empty { color: #ccc; font-style: italic; font-size: 0.75rem; }
+
+  .takeout-badge {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 10px;
+    background: var(--takeout);
+    color: white;
+    border-radius: 8px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    margin-top: 4px;
+    flex: 1;
+  }
+
+  .day-footer {
+    padding: 8px 10px;
+    display: flex;
+    gap: 4px;
+    border-top: 1px solid var(--mist);
+  }
+
+  .day-card.takeout-day .day-footer { border-top-color: rgba(228,84,74,0.2); }
+
+  .icon-btn {
+    padding: 4px 8px;
+    border: none;
+    background: none;
+    cursor: pointer;
+    font-size: 0.7rem;
+    color: #aaa;
+    border-radius: 4px;
+    transition: all 0.15s;
+    font-weight: 600;
+  }
+
+  .icon-btn:hover { background: var(--mist); color: var(--ink); }
+  .icon-btn.active { color: var(--takeout); }
+
+  /* SHOPPING LIST */
+  .shopping-container { display: flex; gap: 20px; }
+
+  .shopping-main { flex: 1; }
+
+  .shopping-sidebar {
+    width: 260px;
+    flex-shrink: 0;
+  }
+
+  .panel {
+    background: white;
+    border-radius: 14px;
+    border: 1.5px solid var(--mist);
+    overflow: hidden;
+    margin-bottom: 16px;
+  }
+
+  .panel-header {
+    padding: 14px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--mist);
+    background: var(--warm-white);
+  }
+
+  .panel-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.05rem;
+    color: var(--bark);
+  }
+
+  .section-group { padding: 4px 0; }
+
+  .section-label {
+    padding: 10px 18px 4px;
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--moss);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .section-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--mist);
+  }
+
+  .shopping-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 18px;
+    transition: background 0.15s;
+    cursor: pointer;
+  }
+
+  .shopping-item:hover { background: var(--cream); }
+
+  .check-box {
+    width: 18px; height: 18px;
+    border: 1.5px solid var(--mist);
+    border-radius: 4px;
+    flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.15s;
+    font-size: 0.7rem;
+    color: white;
+  }
+
+  .shopping-item.checked .check-box {
+    background: var(--moss);
+    border-color: var(--moss);
+  }
+
+  .shopping-item.checked .check-box::after { content: '✓'; }
+
+  .item-text {
+    font-size: 0.85rem;
+    flex: 1;
+    color: var(--ink);
+  }
+
+  .shopping-item.checked .item-text {
+    text-decoration: line-through;
+    color: #bbb;
+  }
+
+  .item-qty {
+    font-size: 0.75rem;
+    color: #aaa;
+    font-weight: 500;
+  }
+
+  .add-item-row {
+    display: flex;
+    gap: 8px;
+    padding: 10px 18px;
+    border-top: 1px solid var(--mist);
+  }
+
+  .add-item-row input {
+    flex: 1;
+    padding: 7px 10px;
+    border: 1.5px solid var(--mist);
+    border-radius: 6px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.82rem;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+
+  .add-item-row input:focus { border-color: var(--bark); }
+
+  /* MODAL */
+  .modal-overlay {
+    display: none;
+    position: fixed; inset: 0;
+    background: rgba(28,26,23,0.6);
+    z-index: 200;
+    align-items: center;
+    justify-content: center;
+    backdrop-filter: blur(3px);
+  }
+
+  .modal-overlay.open { display: flex; }
+
+  .modal {
+    background: white;
+    border-radius: 16px;
+    padding: 28px;
+    width: 480px;
+    max-width: 95vw;
+    max-height: 90vh;
+    overflow-y: auto;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+    animation: slideUp 0.25s ease;
+  }
+
+  @keyframes slideUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .modal h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.3rem;
+    color: var(--ink);
+    margin-bottom: 6px;
+  }
+
+  .modal .subtitle {
+    font-size: 0.82rem;
+    color: #888;
+    margin-bottom: 20px;
+  }
+
+  .form-group { margin-bottom: 16px; }
+
+  .form-label {
+    display: block;
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--bark);
+    margin-bottom: 6px;
+    letter-spacing: 0.03em;
+  }
+
+  .form-input {
+    width: 100%;
+    padding: 10px 14px;
+    border: 1.5px solid var(--mist);
+    border-radius: 8px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.88rem;
+    outline: none;
+    transition: border-color 0.15s;
+    background: var(--warm-white);
+  }
+
+  .form-input:focus { border-color: var(--bark); }
+
+  .modal-actions {
+    display: flex;
+    gap: 10px;
+    justify-content: flex-end;
+    margin-top: 24px;
+    border-top: 1px solid var(--mist);
+    padding-top: 18px;
+  }
+
+  .ingredients-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .ingredient-row {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+
+  .ingredient-row .form-input { margin: 0; }
+  .ingredient-row .form-input.qty { width: 80px; flex-shrink: 0; }
+
+  .remove-ing {
+    background: none;
+    border: none;
+    color: #ccc;
+    cursor: pointer;
+    font-size: 1rem;
+    padding: 4px;
+    transition: color 0.15s;
+  }
+
+  .remove-ing:hover { color: var(--takeout); }
+
+  .add-ing-btn {
+    font-size: 0.8rem;
+    color: var(--moss);
+    background: none;
+    border: 1px dashed var(--moss);
+    border-radius: 6px;
+    padding: 7px 12px;
+    cursor: pointer;
+    width: 100%;
+    margin-top: 6px;
+    transition: all 0.15s;
+  }
+
+  .add-ing-btn:hover { background: var(--moss); color: white; }
+
+  /* STATS BAR */
+  .stats-bar {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 24px;
+    flex-wrap: wrap;
+  }
+
+  .stat-pill {
+    background: white;
+    border: 1.5px solid var(--mist);
+    border-radius: 30px;
+    padding: 8px 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.82rem;
+  }
+
+  .stat-dot { width: 8px; height: 8px; border-radius: 50%; }
+
+  /* SECTION VIEWS */
+  .view { display: none; }
+  .view.active { display: block; }
+
+  /* EMPTY STATE */
+  .empty-state {
+    text-align: center;
+    padding: 48px 20px;
+    color: #bbb;
+  }
+
+  .empty-state .icon { font-size: 3rem; margin-bottom: 12px; }
+  .empty-state p { font-size: 0.9rem; }
+
+  /* QUICK MEALS PANEL */
+  .quick-meal {
+    padding: 8px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    cursor: pointer;
+    transition: background 0.15s;
+    border-bottom: 1px solid var(--mist);
+  }
+
+  .quick-meal:last-child { border-bottom: none; }
+  .quick-meal:hover { background: var(--cream); }
+
+  .quick-meal-name { font-size: 0.83rem; font-weight: 500; }
+  .quick-meal-tag {
+    font-size: 0.68rem;
+    padding: 2px 7px;
+    border-radius: 10px;
+    background: var(--mist);
+    color: var(--bark);
+    font-weight: 600;
+  }
+
+  @media (max-width: 768px) {
+    .days-grid { grid-template-columns: repeat(2, 1fr); }
+    .shopping-container { flex-direction: column; }
+    .shopping-sidebar { width: 100%; }
+  }
+
+  @media (max-width: 480px) {
+    .days-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">Mise <span>en Place</span></div>
+  <div class="header-actions">
+    <button class="btn btn-outline" onclick="openModal('meal-modal')">+ Add Meal</button>
+    <button class="btn btn-gold" onclick="generateList()">🛒 Make List</button>
+  </div>
+</header>
+
+<div class="tabs">
+  <div class="tab active" onclick="switchTab('planner')">📅 Weekly Plan</div>
+  <div class="tab" onclick="switchTab('shopping')">🛒 Shopping List</div>
+  <div class="tab" onclick="switchTab('recipes')">🍴 My Meals</div>
+</div>
+
+<main>
+
+  <!-- PLANNER VIEW -->
+  <div id="tab-planner" class="view active">
+    <div class="week-nav">
+      <div class="week-label" id="week-label">This Week</div>
+      <div class="week-nav-btns" style="display:flex;gap:8px;align-items:center;">
+        <button class="nav-btn" onclick="changeWeek(-1)">‹</button>
+        <button class="nav-btn" onclick="changeWeek(1)">›</button>
+        <button class="btn btn-outline" style="color:var(--ink);border-color:var(--mist);background:white;margin-left:4px;" onclick="printMenu()">🖨️ Print Menu</button>
+      </div>
+    </div>
+    <div class="stats-bar" id="stats-bar"></div>
+    <div class="days-grid" id="days-grid"></div>
+  </div>
+
+  <!-- SHOPPING VIEW -->
+  <div id="tab-shopping" class="view">
+    <div class="shopping-container">
+      <div class="shopping-main">
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-title">Shopping List</div>
+            <div style="display:flex;gap:8px;">
+              <button class="btn btn-sm btn-outline" style="color:var(--ink);border-color:var(--mist);" onclick="clearChecked()">Clear checked</button>
+              <button class="btn btn-sm btn-clay" onclick="printList()">Print</button>
+            </div>
+          </div>
+          <div id="shopping-list-body"></div>
+          <div class="add-item-row">
+            <input type="text" id="manual-item" placeholder="Add item manually..." onkeydown="if(event.key==='Enter') addManualItem()">
+            <input type="text" id="manual-qty" placeholder="Qty" style="width:70px;">
+            <button class="btn btn-sm btn-moss" onclick="addManualItem()">Add</button>
+          </div>
+        </div>
+      </div>
+      <div class="shopping-sidebar">
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-title">This Week</div>
+          </div>
+          <div id="week-summary" style="padding:12px 18px; font-size:0.82rem; color:#666; line-height:1.7;"></div>
+        </div>
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-title">Quick Add</div>
+          </div>
+          <div style="padding:14px 18px; display:flex; flex-wrap:wrap; gap:6px;" id="quick-add-area">
+            <button class="btn btn-sm" style="background:var(--mist);color:var(--bark);" onclick="quickAdd('Milk')">Milk</button>
+            <button class="btn btn-sm" style="background:var(--mist);color:var(--bark);" onclick="quickAdd('Eggs')">Eggs</button>
+            <button class="btn btn-sm" style="background:var(--mist);color:var(--bark);" onclick="quickAdd('Bread')">Bread</button>
+            <button class="btn btn-sm" style="background:var(--mist);color:var(--bark);" onclick="quickAdd('Butter')">Butter</button>
+            <button class="btn btn-sm" style="background:var(--mist);color:var(--bark);" onclick="quickAdd('Olive Oil')">Olive Oil</button>
+            <button class="btn btn-sm" style="background:var(--mist);color:var(--bark);" onclick="quickAdd('Garlic')">Garlic</button>
+            <button class="btn btn-sm" style="background:var(--mist);color:var(--bark);" onclick="quickAdd('Onions')">Onions</button>
+            <button class="btn btn-sm" style="background:var(--mist);color:var(--bark);" onclick="quickAdd('Lemons')">Lemons</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RECIPES VIEW -->
+  <div id="tab-recipes" class="view">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;">
+      <div style="font-family:'Playfair Display',serif;font-size:1.3rem;color:var(--bark);">My Meals</div>
+      <button class="btn btn-gold" onclick="openModal('meal-modal')">+ New Meal</button>
+    </div>
+    <div id="recipes-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px;"></div>
+  </div>
+
+</main>
+
+<!-- MEAL MODAL -->
+<div class="modal-overlay" id="meal-modal">
+  <div class="modal">
+    <h2 id="modal-title">Add New Meal</h2>
+    <div class="subtitle">Add a meal to your library — assign it to days anytime.</div>
+    <div class="form-group">
+      <label class="form-label">Meal Name *</label>
+      <input class="form-input" id="meal-name" placeholder="e.g. Pasta Primavera">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Category</label>
+      <select class="form-input" id="meal-cat">
+        <option value="Dinner">Dinner</option>
+        <option value="Lunch">Lunch</option>
+        <option value="Breakfast">Breakfast</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Notes (optional)</label>
+      <input class="form-input" id="meal-notes" placeholder="e.g. 30 min, kid-friendly">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Ingredients</label>
+      <div class="ingredients-list" id="ingredients-list"></div>
+      <button class="add-ing-btn" onclick="addIngredientRow()">+ Add Ingredient</button>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" style="color:var(--ink);border-color:var(--mist);" onclick="closeModal('meal-modal')">Cancel</button>
+      <button class="btn btn-gold" onclick="saveMeal()">Save Meal</button>
+    </div>
+  </div>
+</div>
+
+<!-- ASSIGN MODAL -->
+<div class="modal-overlay" id="assign-modal">
+  <div class="modal" style="width:360px;">
+    <h2 id="assign-title">Assign Meal</h2>
+    <div class="subtitle" id="assign-subtitle"></div>
+    <div id="assign-list"></div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" style="color:var(--ink);border-color:var(--mist);" onclick="closeModal('assign-modal')">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ============ STATE ============
+let weekOffset = 0;
+let meals = JSON.parse(localStorage.getItem('meals') || '[]');
+let plan = JSON.parse(localStorage.getItem('plan') || '{}'); // key: "weekOffset-dayIndex-mealType"
+let shoppingList = JSON.parse(localStorage.getItem('shoppingList') || '[]');
+let takeoutDays = JSON.parse(localStorage.getItem('takeoutDays') || '{}');
+
+const DAYS = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const MEAL_TYPES = ['breakfast','lunch','dinner'];
+const CATEGORIES = {
+  'Produce': ['garlic','onion','onions','lemon','lemons','lime','tomato','tomatoes','spinach','carrot','carrots','celery','pepper','peppers','potato','potatoes','mushroom','mushrooms','lettuce','cucumber','zucchini','herbs','basil','parsley','cilantro','thyme','rosemary','apple','banana','avocado'],
+  'Meat & Seafood': ['chicken','beef','pork','salmon','shrimp','turkey','sausage','bacon','ground beef','ground turkey','lamb','tuna','cod','steak'],
+  'Dairy & Eggs': ['milk','eggs','egg','butter','cheese','cream','yogurt','sour cream','heavy cream','parmesan','mozzarella','cheddar'],
+  'Pantry': ['pasta','rice','flour','sugar','salt','pepper','olive oil','oil','vinegar','soy sauce','broth','stock','beans','lentils','canned','bread crumbs','panko'],
+  'Bread & Bakery': ['bread','tortillas','rolls','buns','pita','naan'],
+  'Other': []
+};
+
+// ============ INIT ============
+function init() {
+  renderPlanner();
+  renderShoppingList();
+  renderRecipes();
+}
+
+// ============ TABS ============
+function switchTab(name) {
+  document.querySelectorAll('.tab').forEach((t,i) => {
+    const tabs = ['planner','shopping','recipes'];
+    t.classList.toggle('active', tabs[i] === name);
+  });
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.getElementById('tab-'+name).classList.add('active');
+  if (name === 'shopping') { generateList(); renderShoppingList(); }
+}
+
+// ============ PLANNER ============
+function getWeekDates() {
+  const today = new Date();
+  const sunday = new Date(today);
+  sunday.setDate(today.getDate() - today.getDay() + (weekOffset * 7));
+  return Array.from({length:7}, (_,i) => {
+    const d = new Date(sunday);
+    d.setDate(sunday.getDate()+i);
+    return d;
+  });
+}
+
+function renderPlanner() {
+  const dates = getWeekDates();
+  const today = new Date();
+  const isThisWeek = weekOffset === 0;
+  const startStr = dates[0].toLocaleDateString('en-US',{month:'short',day:'numeric'});
+  const endStr = dates[6].toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
+  document.getElementById('week-label').textContent = isThisWeek ? `This Week — ${startStr}–${endStr}` : `${startStr} – ${endStr}`;
+
+  // stats
+  let cooked = 0, takeoutCount = 0, open = 0;
+  for (let i=0;i<7;i++) {
+    for (const mt of MEAL_TYPES) {
+      const tk = `${weekOffset}-${i}-${mt}`;
+      if (takeoutDays[tk]) { takeoutCount++; }
+      else if (plan[`${weekOffset}-${i}-${mt}`]) { cooked++; }
+      else { open++; }
+    }
+  }
+  document.getElementById('stats-bar').innerHTML = `
+    <div class="stat-pill"><div class="stat-dot" style="background:var(--moss)"></div> ${cooked} meals planned</div>
+    <div class="stat-pill"><div class="stat-dot" style="background:var(--takeout)"></div> ${takeoutCount} takeout slots</div>
+    <div class="stat-pill"><div class="stat-dot" style="background:var(--gold)"></div> ${open} slots open</div>
+  `;
+
+  const grid = document.getElementById('days-grid');
+  grid.innerHTML = '';
+  dates.forEach((date, i) => {
+    const isToday = date.toDateString() === today.toDateString();
+    const anyTakeout = MEAL_TYPES.some(mt => takeoutDays[`${weekOffset}-${i}-${mt}`]);
+
+    const card = document.createElement('div');
+    card.className = 'day-card' + (anyTakeout ? ' takeout-day' : '') + (isToday ? ' today' : '');
+    if (isToday) card.style.boxShadow = '0 0 0 2.5px var(--gold)';
+
+    const mealsHtml = MEAL_TYPES.map(mt => {
+      const tkKey = `${weekOffset}-${i}-${mt}`;
+      const isMealTakeout = !!takeoutDays[tkKey];
+      const k = `${weekOffset}-${i}-${mt}`;
+      const mealId = plan[k];
+      const meal = meals.find(m => m.id === mealId);
+
+      if (isMealTakeout) {
+        const note = takeoutDays[tkKey].note || 'Takeout';
+        return `<div class="meal-slot">
+          <div class="meal-label">${mt}</div>
+          <div class="takeout-badge" style="padding:4px 8px;font-size:0.75rem;cursor:pointer;" onclick="toggleTakeout(${i},'${mt}')">🥡 ${note} <span style="opacity:0.6;font-size:0.7rem;">✕</span></div>
+        </div>`;
+      }
+      return `<div class="meal-slot">
+        <div class="meal-label" style="display:flex;justify-content:space-between;align-items:center;">
+          <span>${mt}</span>
+          <span class="takeout-slot-btn" onclick="toggleTakeout(${i},'${mt}')" title="Mark as takeout" style="font-size:0.65rem;cursor:pointer;color:#ccc;padding:1px 4px;border-radius:3px;" onmouseover="this.style.color='var(--takeout)'" onmouseout="this.style.color='#ccc'">🥡</span>
+        </div>
+        <div class="meal-name ${meal?'':'empty'}" onclick="openAssign(${i},'${mt}')">${meal ? meal.name : 'tap to add'}</div>
+      </div>`;
+    }).join('');
+
+    card.innerHTML = `
+      <div class="day-header">
+        <div class="day-name">${DAYS[date.getDay()]}${isToday?' •':''}</div>
+        <div class="day-date">${date.getMonth()+1}/${date.getDate()}</div>
+      </div>
+      <div class="day-body">${mealsHtml}</div>
+      <div class="day-footer">
+        <button class="icon-btn" onclick="clearDay(${i})" title="Clear day">✕ Clear</button>
+      </div>
+    `;
+    grid.appendChild(card);
+  });
+
+  renderWeekSummary();
+}
+
+function changeWeek(dir) { weekOffset += dir; renderPlanner(); }
+
+function toggleTakeout(dayIdx, mealType) {
+  const k = `${weekOffset}-${dayIdx}-${mealType}`;
+  if (takeoutDays[k]) {
+    delete takeoutDays[k];
+  } else {
+    const note = prompt('Takeout from where? (optional)') || 'Takeout';
+    takeoutDays[k] = { note };
+    delete plan[k]; // clear any assigned meal for this slot
+  }
+  save(); renderPlanner();
+}
+
+function clearDay(dayIdx) {
+  MEAL_TYPES.forEach(mt => delete plan[`${weekOffset}-${dayIdx}-${mt}`]);
+  save(); renderPlanner();
+}
+
+// ============ ASSIGN MODAL ============
+let assignTarget = null;
+
+function openAssign(dayIdx, mealType) {
+  assignTarget = {dayIdx, mealType};
+  document.getElementById('assign-title').textContent = `Assign ${mealType.charAt(0).toUpperCase()+mealType.slice(1)}`;
+  document.getElementById('assign-subtitle').textContent = `${DAYS[getWeekDates()[dayIdx].getDay()]} — choose a meal from your library`;
+  const list = document.getElementById('assign-list');
+  
+  const relevant = meals.filter(m => !m.category || m.category.toLowerCase() === mealType || true);
+  
+  if (!relevant.length) {
+    list.innerHTML = '<div class="empty-state" style="padding:24px"><div class="icon">🍽️</div><p>No meals yet. Add some in My Meals!</p></div>';
+  } else {
+    list.innerHTML = relevant.map(m => `
+      <div class="quick-meal" onclick="assignMeal('${m.id}')">
+        <div>
+          <div class="quick-meal-name">${m.name}</div>
+          ${m.notes ? `<div style="font-size:0.72rem;color:#999;margin-top:1px;">${m.notes}</div>` : ''}
+        </div>
+        <div class="quick-meal-tag">${m.category||'Dinner'}</div>
+      </div>
+    `).join('');
+  }
+
+  // Add "remove" option if already assigned
+  const curKey = `${weekOffset}-${assignTarget.dayIdx}-${assignTarget.mealType}`;
+  if (plan[curKey]) {
+    list.innerHTML += `<div class="quick-meal" onclick="assignMeal(null)" style="color:var(--takeout);">
+      <div class="quick-meal-name">— Remove meal</div>
+    </div>`;
+  }
+
+  openModal('assign-modal');
+}
+
+function assignMeal(mealId) {
+  const k = `${weekOffset}-${assignTarget.dayIdx}-${assignTarget.mealType}`;
+  if (mealId === null) delete plan[k];
+  else plan[k] = mealId;
+  save(); closeModal('assign-modal'); renderPlanner();
+}
+
+// ============ MEAL MODAL ============
+let editingMealId = null;
+
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+document.querySelectorAll('.modal-overlay').forEach(o => {
+  o.addEventListener('click', e => { if (e.target === o) o.classList.remove('open'); });
+});
+
+function openMealEdit(id) {
+  const meal = meals.find(m => m.id === id);
+  if (!meal) return;
+  editingMealId = id;
+  document.getElementById('modal-title').textContent = 'Edit Meal';
+  document.getElementById('meal-name').value = meal.name;
+  document.getElementById('meal-cat').value = meal.category||'Dinner';
+  document.getElementById('meal-notes').value = meal.notes||'';
+  const il = document.getElementById('ingredients-list');
+  il.innerHTML = '';
+  (meal.ingredients||[]).forEach(ing => addIngredientRow(ing.name, ing.qty));
+  openModal('meal-modal');
+}
+
+function openAddMeal() {
+  editingMealId = null;
+  document.getElementById('modal-title').textContent = 'Add New Meal';
+  document.getElementById('meal-name').value = '';
+  document.getElementById('meal-cat').value = 'Dinner';
+  document.getElementById('meal-notes').value = '';
+  document.getElementById('ingredients-list').innerHTML = '';
+  addIngredientRow();
+  openModal('meal-modal');
+}
+
+document.querySelector('[onclick="openModal(\'meal-modal\')"]') && (window.openModal = openModal);
+
+function addIngredientRow(name='', qty='') {
+  const row = document.createElement('div');
+  row.className = 'ingredient-row';
+  row.innerHTML = `
+    <input class="form-input" placeholder="Ingredient" value="${name}" style="flex:1;">
+    <input class="form-input qty" placeholder="Qty" value="${qty}">
+    <button class="remove-ing" onclick="this.parentElement.remove()">×</button>
+  `;
+  document.getElementById('ingredients-list').appendChild(row);
+}
+
+function saveMeal() {
+  const name = document.getElementById('meal-name').value.trim();
+  if (!name) { alert('Please enter a meal name.'); return; }
+  const rows = document.querySelectorAll('#ingredients-list .ingredient-row');
+  const ingredients = [];
+  rows.forEach(r => {
+    const inputs = r.querySelectorAll('input');
+    const n = inputs[0].value.trim();
+    const q = inputs[1].value.trim();
+    if (n) ingredients.push({name: n, qty: q});
+  });
+  if (editingMealId) {
+    const idx = meals.findIndex(m => m.id === editingMealId);
+    meals[idx] = {...meals[idx], name, category: document.getElementById('meal-cat').value, notes: document.getElementById('meal-notes').value, ingredients};
+  } else {
+    meals.push({ id: Date.now().toString(), name, category: document.getElementById('meal-cat').value, notes: document.getElementById('meal-notes').value, ingredients });
+  }
+  save(); closeModal('meal-modal'); renderRecipes(); renderPlanner();
+}
+
+function deleteMeal(id) {
+  if (!confirm('Delete this meal?')) return;
+  meals = meals.filter(m => m.id !== id);
+  // remove from plan
+  Object.keys(plan).forEach(k => { if (plan[k] === id) delete plan[k]; });
+  save(); renderRecipes(); renderPlanner();
+}
+
+// ============ RECIPES ============
+function renderRecipes() {
+  const grid = document.getElementById('recipes-grid');
+  if (!meals.length) {
+    grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1"><div class="icon">🍽️</div><p>No meals yet. Add your first meal!</p></div>`;
+    return;
+  }
+  grid.innerHTML = meals.map(m => `
+    <div class="panel" style="cursor:default;">
+      <div class="panel-header" style="justify-content:space-between;">
+        <div>
+          <div style="font-weight:600;font-size:0.92rem;">${m.name}</div>
+          ${m.notes ? `<div style="font-size:0.75rem;color:#999;margin-top:2px;">${m.notes}</div>` : ''}
+        </div>
+        <span class="quick-meal-tag">${m.category||'Dinner'}</span>
+      </div>
+      <div style="padding:10px 18px;">
+        ${m.ingredients && m.ingredients.length ? `
+          <div style="font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#aaa;margin-bottom:6px;">Ingredients</div>
+          ${m.ingredients.map(i => `<div style="font-size:0.82rem;color:var(--ink);padding:2px 0;border-bottom:1px solid var(--mist);">${i.qty ? `<span style="color:#aaa;min-width:40px;display:inline-block;">${i.qty}</span>` : ''}${i.name}</div>`).join('')}
+        ` : '<div style="font-size:0.8rem;color:#ccc;font-style:italic;">No ingredients listed</div>'}
+      </div>
+      <div style="padding:10px 18px;border-top:1px solid var(--mist);display:flex;gap:8px;">
+        <button class="btn btn-sm" style="background:var(--mist);color:var(--bark);" onclick="openMealEdit('${m.id}')">Edit</button>
+        <button class="btn btn-sm btn-takeout" onclick="deleteMeal('${m.id}')">Delete</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+// ============ SHOPPING LIST ============
+function getWeekPlanMeals() {
+  const mealIds = new Set();
+  for (let i=0;i<7;i++) {
+    MEAL_TYPES.forEach(mt => {
+      const tk = `${weekOffset}-${i}-${mt}`;
+      if (takeoutDays[tk]) return;
+      if (plan[tk]) mealIds.add(plan[tk]);
+    });
+  }
+  return Array.from(mealIds).map(id => meals.find(m => m.id === id)).filter(Boolean);
+}
+
+function generateList() {
+  const planMeals = getWeekPlanMeals();
+  // Build ingredient map from planned meals
+  const ingMap = {};
+  planMeals.forEach(m => {
+    (m.ingredients||[]).forEach(i => {
+      const key = i.name.toLowerCase();
+      if (ingMap[key]) {
+        ingMap[key].qty = ingMap[key].qty && i.qty ? `${ingMap[key].qty}, ${i.qty}` : (ingMap[key].qty || i.qty);
+      } else {
+        ingMap[key] = { name: i.name, qty: i.qty, checked: false, auto: true };
+      }
+    });
+  });
+
+  // Merge with existing manual items (preserve their checked state)
+  const existing = shoppingList.filter(i => !i.auto);
+  const autoItems = Object.values(ingMap);
+  shoppingList = [...autoItems, ...existing];
+  save(); renderShoppingList();
+}
+
+function categorizeItem(name) {
+  const n = name.toLowerCase();
+  for (const [cat, words] of Object.entries(CATEGORIES)) {
+    if (cat === 'Other') continue;
+    if (words.some(w => n.includes(w))) return cat;
+  }
+  return 'Other';
+}
+
+function renderShoppingList() {
+  const body = document.getElementById('shopping-list-body');
+  if (!shoppingList.length) {
+    body.innerHTML = '<div class="empty-state"><div class="icon">🛒</div><p>Generate a list from your meal plan, or add items manually.</p></div>';
+    renderWeekSummary();
+    return;
+  }
+
+  // Group by category
+  const grouped = {};
+  shoppingList.forEach((item, idx) => {
+    const cat = categorizeItem(item.name);
+    if (!grouped[cat]) grouped[cat] = [];
+    grouped[cat].push({...item, _idx: idx});
+  });
+
+  const catOrder = ['Produce','Meat & Seafood','Dairy & Eggs','Pantry','Bread & Bakery','Other'];
+  let html = '';
+  catOrder.forEach(cat => {
+    if (!grouped[cat] || !grouped[cat].length) return;
+    html += `<div class="section-group"><div class="section-label">${cat}</div>`;
+    grouped[cat].forEach(item => {
+      html += `<div class="shopping-item ${item.checked?'checked':''}" onclick="toggleItem(${item._idx})">
+        <div class="check-box"></div>
+        <div class="item-text">${item.name}</div>
+        ${item.qty ? `<div class="item-qty">${item.qty}</div>` : ''}
+      </div>`;
+    });
+    html += '</div>';
+  });
+  body.innerHTML = html;
+  renderWeekSummary();
+}
+
+function toggleItem(idx) {
+  shoppingList[idx].checked = !shoppingList[idx].checked;
+  save(); renderShoppingList();
+}
+
+function clearChecked() {
+  shoppingList = shoppingList.filter(i => !i.checked);
+  save(); renderShoppingList();
+}
+
+function addManualItem() {
+  const name = document.getElementById('manual-item').value.trim();
+  const qty = document.getElementById('manual-qty').value.trim();
+  if (!name) return;
+  shoppingList.push({name, qty, checked: false, auto: false});
+  document.getElementById('manual-item').value = '';
+  document.getElementById('manual-qty').value = '';
+  save(); renderShoppingList();
+}
+
+function quickAdd(name) {
+  if (!shoppingList.find(i => i.name.toLowerCase() === name.toLowerCase())) {
+    shoppingList.push({name, qty:'', checked:false, auto:false});
+    save(); renderShoppingList();
+  }
+}
+
+function printList() {
+  const items = shoppingList.filter(i => !i.checked);
+  const grouped = {};
+  items.forEach(i => {
+    const cat = categorizeItem(i.name);
+    if (!grouped[cat]) grouped[cat] = [];
+    grouped[cat].push(i);
+  });
+  let html = `<html><body style="font-family:sans-serif;padding:20px;"><h2>Shopping List</h2>`;
+  Object.entries(grouped).forEach(([cat,items]) => {
+    html += `<h4 style="margin-top:14px;color:#666;">${cat}</h4><ul>`;
+    items.forEach(i => html += `<li>${i.qty ? i.qty+' — ':'' }${i.name}</li>`);
+    html += `</ul>`;
+  });
+  html += `</body></html>`;
+  const w = window.open('','_blank');
+  w.document.write(html);
+  w.print();
+}
+
+function renderWeekSummary() {
+  const el = document.getElementById('week-summary');
+  if (!el) return;
+  const planMeals = getWeekPlanMeals();
+  let takeoutCount = 0;
+  for (let i=0;i<7;i++) {
+    MEAL_TYPES.forEach(mt => { if (takeoutDays[`${weekOffset}-${i}-${mt}`]) takeoutCount++; });
+  }
+  const total = shoppingList.filter(i=>!i.checked).length;
+  el.innerHTML = `
+    <div>🍽️ <strong>${planMeals.length}</strong> meals planned</div>
+    <div>🥡 <strong>${takeoutCount}</strong> takeout slots</div>
+    <div>📋 <strong>${total}</strong> items on list</div>
+    ${planMeals.length ? `<div style="margin-top:10px;font-size:0.78rem;color:#aaa;"><strong>Meals this week:</strong><br>${planMeals.map(m=>m.name).join(', ')}</div>` : ''}
+  `;
+}
+
+// ============ PRINT MENU ============
+function printMenu() {
+  const dates = getWeekDates();
+  const FULL_DAYS = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+  const weekLabel = document.getElementById('week-label').textContent;
+
+  let rows = '';
+  dates.forEach((date, i) => {
+    const isToday = date.toDateString() === new Date().toDateString();
+    const anyTakeout = MEAL_TYPES.some(mt => takeoutDays[`${weekOffset}-${i}-${mt}`]);
+
+    const getMeal = (mt) => {
+      const tk = `${weekOffset}-${i}-${mt}`;
+      if (takeoutDays[tk]) return `🥡 ${takeoutDays[tk].note || 'Takeout'}`;
+      const m = meals.find(m => m.id === plan[tk]);
+      return m ? m.name : '';
+    };
+
+    const breakfast = getMeal('breakfast');
+    const lunch = getMeal('lunch');
+    const dinner = getMeal('dinner');
+
+    rows += `
+      <tr class="${isToday ? 'today-row' : ''} ${anyTakeout ? 'takeout-row' : ''}">
+        <td class="day-cell">
+          <div class="day-full">${FULL_DAYS[date.getDay()]}</div>
+          <div class="day-num">${date.getMonth()+1}/${date.getDate()}</div>
+        </td>
+        <td class="meal-cell">${breakfast || '<span class="blank">—</span>'}</td>
+        <td class="meal-cell">${lunch || '<span class="blank">—</span>'}</td>
+        <td class="meal-cell dinner-cell">${dinner || '<span class="blank">—</span>'}</td>
+      </tr>`;
+  });
+
+  const html = `<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Weekly Menu</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,400&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  @page { size: letter portrait; margin: 0.6in 0.6in 0.5in; }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:'DM Sans',sans-serif; background:white; color:#1C1A17; }
+
+  .page-wrap { max-width: 100%; }
+
+  .menu-header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    border-bottom: 3px solid #1C1A17;
+    padding-bottom: 12px;
+    margin-bottom: 20px;
+  }
+
+  .menu-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.4rem;
+    font-weight: 900;
+    color: #1C1A17;
+    line-height: 1;
+  }
+
+  .menu-title span {
+    font-weight: 400;
+    font-style: italic;
+    color: #5C4A32;
+  }
+
+  .menu-week {
+    font-size: 0.8rem;
+    color: #888;
+    text-align: right;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    line-height: 1.6;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  thead tr {
+    background: #1C1A17;
+    color: white;
+  }
+
+  thead th {
+    padding: 10px 14px;
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    text-align: left;
+  }
+
+  thead th.day-col { width: 130px; }
+  thead th.dinner-col { color: #D4A843; }
+
+  tbody tr {
+    border-bottom: 1px solid #E8E0D4;
+  }
+
+  tbody tr:last-child { border-bottom: none; }
+
+  .day-cell {
+    padding: 14px 14px;
+    vertical-align: top;
+    border-right: 2px solid #E8E0D4;
+  }
+
+  .day-full {
+    font-family: 'Playfair Display', serif;
+    font-size: 1rem;
+    font-weight: 700;
+    color: #1C1A17;
+  }
+
+  .day-num {
+    font-size: 0.72rem;
+    color: #aaa;
+    margin-top: 2px;
+  }
+
+  .meal-cell {
+    padding: 14px 14px;
+    font-size: 0.88rem;
+    vertical-align: middle;
+    color: #1C1A17;
+    font-weight: 500;
+    border-right: 1px solid #E8E0D4;
+  }
+
+  .meal-cell:last-child { border-right: none; }
+
+  .dinner-cell {
+    font-weight: 600;
+    font-size: 0.92rem;
+  }
+
+  .blank { color: #ccc; font-weight: 400; }
+
+  .today-row { background: #FFFBF2; }
+  .today-row .day-full { color: #5C4A32; }
+
+  .takeout-row .dinner-cell { color: #E8544A; }
+
+  tbody tr:hover { background: #F9F4EC; }
+
+  .footer {
+    margin-top: 18px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-top: 1px solid #E8E0D4;
+    padding-top: 10px;
+  }
+
+  .footer-brand {
+    font-family: 'Playfair Display', serif;
+    font-size: 0.85rem;
+    color: #ccc;
+    font-style: italic;
+  }
+
+  .footer-note {
+    font-size: 0.72rem;
+    color: #ccc;
+    letter-spacing: 0.04em;
+  }
+
+  .legend {
+    display: flex;
+    gap: 16px;
+    margin-top: 12px;
+    font-size: 0.72rem;
+    color: #888;
+  }
+
+  .legend-item { display: flex; align-items: center; gap: 5px; }
+  .legend-dot { width: 8px; height: 8px; border-radius: 50%; }
+</style>
+</head>
+<body>
+<div class="page-wrap">
+  <div class="menu-header">
+    <div class="menu-title">Weekly <span>Menu</span></div>
+    <div class="menu-week">
+      <div>${weekLabel.replace('This Week — ','').replace('This Week','').trim()}</div>
+      <div style="margin-top:2px;">Printed ${new Date().toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'})}</div>
+    </div>
+  </div>
+
+  <table>
+    <thead>
+      <tr>
+        <th class="day-col">Day</th>
+        <th>Breakfast</th>
+        <th>Lunch</th>
+        <th class="dinner-col">Dinner</th>
+      </tr>
+    </thead>
+    <tbody>${rows}</tbody>
+  </table>
+
+  <div class="footer">
+    <div class="footer-brand">Mise en Place</div>
+    <div class="footer-note">🥡 = Takeout night</div>
+  </div>
+</div>
+</body>
+</html>`;
+
+  const w = window.open('', '_blank');
+  w.document.write(html);
+  w.document.close();
+  w.onload = () => w.print();
+}
+
+// ============ SAVE ============
+function save() {
+  localStorage.setItem('meals', JSON.stringify(meals));
+  localStorage.setItem('plan', JSON.stringify(plan));
+  localStorage.setItem('shoppingList', JSON.stringify(shoppingList));
+  localStorage.setItem('takeoutDays', JSON.stringify(takeoutDays));
+}
+
+// ============ SEED DATA ============
+function seedIfEmpty() {
+  if (meals.length) return;
+  const defaults = [
+    { id:'1', name:'Spaghetti Bolognese', category:'Dinner', notes:'~45 min', ingredients:[{name:'Ground beef',qty:'1 lb'},{name:'Pasta',qty:'12 oz'},{name:'Canned tomatoes',qty:'28 oz'},{name:'Garlic',qty:'4 cloves'},{name:'Onion',qty:'1'}] },
+    { id:'2', name:'Roast Chicken', category:'Dinner', notes:'~1.5 hrs', ingredients:[{name:'Whole chicken',qty:'4 lb'},{name:'Butter',qty:'4 tbsp'},{name:'Lemon',qty:'1'},{name:'Garlic',qty:'1 head'},{name:'Fresh thyme',qty:'bunch'}] },
+    { id:'3', name:'Avocado Toast', category:'Breakfast', notes:'10 min', ingredients:[{name:'Bread',qty:'2 slices'},{name:'Avocado',qty:'1'},{name:'Eggs',qty:'2'},{name:'Lemon',qty:'½'}] },
+    { id:'4', name:'Chicken Stir Fry', category:'Dinner', notes:'30 min', ingredients:[{name:'Chicken breast',qty:'1 lb'},{name:'Bell peppers',qty:'2'},{name:'Soy sauce',qty:'3 tbsp'},{name:'Garlic',qty:'3 cloves'},{name:'Rice',qty:'1 cup'}] },
+    { id:'5', name:'Greek Salad', category:'Lunch', notes:'15 min', ingredients:[{name:'Cucumber',qty:'1'},{name:'Tomatoes',qty:'2'},{name:'Olive oil',qty:'3 tbsp'},{name:'Feta cheese',qty:'4 oz'},{name:'Olives',qty:'½ cup'}] },
+  ];
+  meals = defaults;
+  save();
+}
+
+seedIfEmpty();
+init();
+</script>
+</body>
+</html>
